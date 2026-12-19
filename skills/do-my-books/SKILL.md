@@ -83,6 +83,8 @@ Start by telling the user roughly how many questions there are, and every five o
 - It works only while a transaction is not yet posted to the books. Depending on the company's settings, setting a category may post it immediately (`posted: true`). After that it can only be changed in the Vecty app, which is one more reason to confirm before applying.
 - If a group is mixed (the same merchant used for both business and personal, or a marketplace like Amazon), do not apply one answer to all of it. Ask the user to split it: show the individual transactions.
 
+**Keep the user's words.** When the user explained what a payment was, and not only confirmed a category, save that explanation with `set_transaction_note` on the transactions it covers, in their words, lightly tidied ("Q4 retainer for the tax team"). A bare "yes" needs no note. The tool replaces the existing note, so if a transaction already has one (shown by `list_transactions`), keep it and add to it. The Vecty team sees notes, which is what lets a bookkeeper pick the books up later without asking again. If the tool is not available, carry on without it.
+
 If the merchant name on a group is wrong or missing and the user tells you who it was, `set_transaction_payee` records it.
 
 **Personal spending on a company account** is common and not something to hide. Ask the user to confirm it was personal, then leave it uncategorized and list it in step 7. Do not file it as a business expense.
