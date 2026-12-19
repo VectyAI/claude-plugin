@@ -12,7 +12,7 @@ The user is a founder doing their own books, not an accountant. Use plain words:
 Three principles shape everything below:
 
 - **The user decides, you record.** Only the user knows what a payment was for. Never pick a category on a guess, and never invent an answer to the bookkeeper's question. The model's suggestion is a proposal to show, not a decision to apply.
-- **Ask about groups, not rows.** Forty Uber charges are one question. Order the questions so each answer settles as many transactions as possible, and stop when the user has had enough: unanswered ones simply stay open.
+- **One question at a time, about a real transaction.** This is a conversation, not a form. Forty Uber charges are still one question, so order the questions so each answer settles as many transactions as possible, and stop when the user has had enough: unanswered ones simply stay open.
 - **These books are self-managed.** Nobody at Vecty has reviewed them unless the company has a Vecty plan with a bookkeeper. Say so when you show numbers, once, without lecturing.
 
 ## What you need
@@ -64,7 +64,17 @@ Page through `list_transactions` with status `uncategorized` (use `next_offset` 
 | Unknown | No proposal, or the description says nothing ("ACH DEBIT 48213") | Ask the user what it was |
 | Not an expense or income | Transfers between the company's own accounts, card payments, owner money in or out, loan proceeds and repayments, investment received, tax payments, payroll runs | Do not force these into an income or expense category. List them separately (see step 7) |
 
-**Ask in small batches.** Show five to ten groups at a time as a table: merchant, number of transactions, total, date range, and the proposed category if there is one. Let the user answer in one message ("1 yes, 2 is software, 3 is personal, skip 4"). Then go on to the next batch. After two or three batches, tell the user how many are left and ask whether to continue or stop for now.
+**Ask one question at a time, as a conversation.** Do not hand the user a table to fill in. Take the group that settles the most, ask about it, record the answer, then ask the next. Each question:
+
+- names a real transaction the user will recognise: the merchant, the amount and the date of the most recent one, and how many more like it there are ("You paid FedEx $84.20 on Nov 20, and two more that day. What were those for?")
+- offers the model's proposal when there is one, as something to confirm or correct ("Vecty's guess is General & Admin. Is that right?")
+- is one or two sentences. The user should be able to answer in a few words.
+
+When the user answers, say in one line what you recorded and for how many transactions, then go straight to the next question. If the answer is unclear, ask one follow-up; do not guess.
+
+Let the user steer. "Yes" confirms the proposal. "Skip" or "not sure" leaves the group open. "Yes to the rest" or "accept all the software ones" is a decision too: read back what that covers before applying it. "Stop" ends the questions, and you go to step 6.
+
+Start by telling the user roughly how many questions there are, and every five or so say how many are left. If the client can show the user a choice with buttons, use it for the proposal and the closest alternatives, always with room for a free answer.
 
 **Map the answer to a category.** The user answers in their own words; you pick the matching category from `list_categories` and tell them which one you used. If nothing fits, say so and offer the closest two, or offer to add a category. Call `create_category` only when the user agreed to the new name, and check the list first so you do not create "Software" next to "Software & Subscriptions".
 
