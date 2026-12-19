@@ -1,0 +1,34 @@
+# Vecty plugin for Claude
+
+Connects Claude to your Vecty books and teaches it the jobs Vecty customers ask for most.
+
+## What it does
+
+- **Send documents from email.** Ask Claude to "send my receipts to Vecty". Claude checks which transactions are missing receipts and what your bookkeeper has asked for, finds the matching emails, shows you the list, and sends the ones you confirm. Tax and government notices go to your Vecty team as a request, with the deadline called out.
+
+## What you need
+
+- A Vecty account. You sign in the first time Claude uses a Vecty tool.
+- The Gmail connector turned on in Claude, for the email workflow.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add VectyAI/claude-plugin
+/plugin install vecty@vecty
+```
+
+## Data it sends
+
+- **To Vecty:** the files you confirm (receipts, bills, notices), the file names, and for a notice a short summary of what it says. They go to your own Vecty company over an encrypted connection, signed in as you.
+- **From your mailbox:** Claude reads subjects, previews and the emails it judges relevant, using your own Gmail connection. Vecty never receives access to your mailbox, and nothing is sent until you approve the list.
+- **Nowhere else:** the plugin runs no code on your machine and sends nothing to third parties.
+
+Privacy policy: https://vecty.ai/privacy-policy/
+
+## What it does not do
+
+- It does not read your mailbox in the background. It runs when you ask.
+- It does not send, delete or archive email. It only adds a `Vecty/Sent` label to threads it has filed.

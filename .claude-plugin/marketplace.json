@@ -1,0 +1,14 @@
+{
+  "name": "vecty",
+  "description": "Plugins from Vecty, the bookkeeping and tax service for startups.",
+  "owner": {
+    "name": "Vecty"
+  },
+  "plugins": [
+    {
+      "name": "vecty",
+      "description": "Work with your Vecty books from Claude: find receipts and bills in your email and send them to your bookkeeper.",
+      "source": "./"
+    }
+  ]
+}

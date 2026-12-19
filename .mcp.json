@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vecty": {
+      "type": "http",
+      "url": "https://app.vecty.ai/mcp"
+    }
+  }
+}
