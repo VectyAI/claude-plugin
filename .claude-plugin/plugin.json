@@ -1,6 +1,6 @@
 {
   "name": "vecty",
-  "description": "Work with your Vecty books from Claude: find receipts and bills in your email and send them to your bookkeeper.",
+  "description": "Work with your Vecty books from Claude: find receipts, bills and notices in your email and send them to your bookkeeper.",
   "version": "0.1.0",
   "author": {
     "name": "Vecty",
@@ -16,5 +16,7 @@
   ],
   "license": "MIT",
   "repository": "https://github.com/VectyAI/claude-plugin",
-  "privacyPolicyUrl": "https://vecty.ai/privacy-policy/"
+  "privacyPolicyUrl": "https://vecty.ai/privacy-policy/",
+  "termsOfServiceUrl": "https://vecty.ai/terms/",
+  "supportUrl": "https://vecty.ai/contact/"
 }

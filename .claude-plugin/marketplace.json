@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "vecty",
-      "description": "Work with your Vecty books from Claude: find receipts and bills in your email and send them to your bookkeeper.",
+      "description": "Work with your Vecty books from Claude: find receipts, bills and notices in your email and send them to your bookkeeper.",
       "source": "./"
     }
   ]
