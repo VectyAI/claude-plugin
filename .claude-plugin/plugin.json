@@ -15,5 +15,6 @@
     "startups"
   ],
   "license": "MIT",
-  "repository": "https://github.com/VectyAI/claude-plugin"
+  "repository": "https://github.com/VectyAI/claude-plugin",
+  "privacyPolicyUrl": "https://vecty.ai/privacy-policy/"
 }
