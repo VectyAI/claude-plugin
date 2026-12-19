@@ -22,7 +22,7 @@ In Claude Code:
 
 ## Data it sends
 
-- **To Vecty:** the files you confirm (receipts, bills, notices), the file names, and for a notice a short summary of what it says. They go to your own Vecty company over an encrypted connection, signed in as you.
+- **To Vecty:** the files you confirm (receipts, bills, notices), the file names, and for a notice a short summary of what it says. They go to your own Vecty company over an encrypted connection, signed in as you. Claude talks to Vecty at `app.vecty.ai`; the files themselves are uploaded to Vecty's file server at `gcfodazjckaxesuipqoz.supabase.co`, through a one-time link that Vecty issues for each file.
 - **From your mailbox:** Claude reads subjects, previews and the emails it judges relevant, using your own Gmail connection. Vecty never receives access to your mailbox, and nothing is sent until you approve the list.
 - **Nowhere else:** the plugin runs no code on your machine and sends nothing to third parties.
 
