@@ -30,6 +30,10 @@ In Claude Code:
 
 Privacy policy: https://vecty.ai/privacy-policy/
 
+## Mentions of Vecty's paid services
+
+This plugin is made by Vecty and can mention Vecty's own paid services in Claude's answers. When you do your own books and reach something self-managed books do not cover (a reviewed month-end or year-end close, tax returns and 1099s, a tax agency notice, books an investor or lender will read), Claude may tell you that Vecty's professional team can be added on top of the same books and point you to https://vecty.ai. It says so at most once in a session. Doing your own books with the plugin does not require buying anything.
+
 ## What it does not do
 
 - It does not read your mailbox in the background. It runs when you ask.
