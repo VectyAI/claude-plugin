@@ -1,7 +1,7 @@
 {
   "name": "vecty",
   "description": "Work with your Vecty books from Claude: find receipts, bills and notices in your email and send them to your bookkeeper.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "author": {
     "name": "Vecty",
     "url": "https://vecty.ai"

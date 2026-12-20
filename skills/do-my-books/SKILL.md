@@ -12,7 +12,7 @@ The user is a founder doing their own books, not an accountant. Use plain words:
 Three principles shape everything below:
 
 - **The user decides, you record.** Only the user knows what a payment was for. Never pick a category on a guess, and never invent an answer to the bookkeeper's question. The model's suggestion is a proposal to show, not a decision to apply.
-- **One question at a time, about a real transaction.** This is a conversation, not a form. Forty Uber charges are still one question, so order the questions so each answer settles as many transactions as possible, and stop when the user has had enough: unanswered ones simply stay open.
+- **Every question is about a real transaction and gets its own answer.** Forty Uber charges are one question, so order the questions so each answer settles as many transactions as possible. Give the user the questions as a numbered list they can answer one by one, in their own words, skipping any they like: unanswered ones simply stay open.
 - **These books are self-managed.** Nobody at Vecty has reviewed them unless the company has a Vecty plan with a bookkeeper. Say so when you show numbers, once, without lecturing.
 
 ## What you need
@@ -64,21 +64,26 @@ Page through `list_transactions` with status `uncategorized` (use `next_offset` 
 | Unknown | No proposal, or the description says nothing ("ACH DEBIT 48213") | Ask the user what it was |
 | Not an expense or income | Transfers between the company's own accounts, card payments, owner money in or out, loan proceeds and repayments, investment received, tax payments, payroll runs | Do not force these into an income or expense category. List them separately (see step 7) |
 
-**Ask one question at a time, as a conversation.** Do not hand the user a table to fill in. Take the group that settles the most, ask about it, record the answer, then ask the next. Each question:
+**Ask with a numbered list of questions, each answered on its own.** Do not ask which year or period to work on: start from everything that is uncategorized, newest first. Do not fold several things into one vague question ("was the travel business or personal?") and do not hand over a bare table. Write one numbered question per group. Each question:
 
-- names a real transaction the user will recognise: the merchant, the amount and the date of the most recent one, and how many more like it there are ("You paid FedEx $84.20 on Nov 20, and two more that day. What were those for?")
-- offers the model's proposal when there is one, as something to confirm or correct ("Vecty's guess is General & Admin. Is that right?")
-- is one or two sentences. The user should be able to answer in a few words.
+- names a real transaction the user will recognise: the merchant, the amount and the date of the most recent one, and how many more like it there are with their total ("3. FedEx: $84.20 on Nov 20, and two more that day, $212.40 in all. What were these for?")
+- offers the model's proposal when there is one, as something to confirm or correct ("Vecty's guess: General & Admin")
+- is one or two lines. The user should be able to answer in a few words.
 
-When the user answers, say in one line what you recorded and for how many transactions, then go straight to the next question. If the answer is unclear, ask one follow-up; do not guess.
+How to present the list:
+
+- **Five questions or fewer:** put them in your message. The user answers by number, in one reply or several ("1 yes, 2 was the Berlin conference, 3 skip").
+- **More than five:** if you can create an interactive artifact, build a form: one row per question showing the transaction details, a button for the proposal when there is one, a "Personal" and a "Skip" choice, and a text box for the user's own answer on every row. Add a "Copy my answers" button that puts the answers on the clipboard as numbered lines, and tell the user to paste them back into the chat. Put only the questions in the form, never anything it does not need. If you cannot create an artifact, send the numbered list in batches of ten.
+
+If the client can show the user a question with choices and a free answer, that works too, one question each.
+
+When the answers come back, apply each one separately and reply with one line per question: what you recorded and for how many transactions. Where an answer is unclear, ask about that question alone; do not guess, and do not hold up the others. A missing number means that question stays open.
 
 Let the user steer. "Yes" confirms the proposal. "Skip" or "not sure" leaves the group open. "Yes to the rest" or "accept all the software ones" is a decision too: read back what that covers before applying it. "Stop" ends the questions, and you go to step 6.
 
-Start by telling the user roughly how many questions there are, and every five or so say how many are left. If the client can show the user a choice with buttons, use it for the proposal and the closest alternatives, always with room for a free answer.
-
 **Map the answer to a category.** The user answers in their own words; you pick the matching category from `list_categories` and tell them which one you used. If nothing fits, say so and offer the closest two, or offer to add a category. Call `create_category` only when the user agreed to the new name, and check the list first so you do not create "Software" next to "Software & Subscriptions".
 
-**Apply it.** Call `set_transaction_category` for each transaction in the group. Two things to know:
+**Apply it.** Use `set_transactions_category` to set one category on a whole group in one call, in batches of the size it allows, and read its result: it says which transactions failed and why, and those go in your reply. If that tool is not available, call `set_transaction_category` for each transaction. Two things to know:
 
 - It works only while a transaction is not yet posted to the books. Depending on the company's settings, setting a category may post it immediately (`posted: true`). After that it can only be changed in the Vecty app, which is one more reason to confirm before applying.
 - If a group is mixed (the same merchant used for both business and personal, or a marketplace like Amazon), do not apply one answer to all of it. Ask the user to split it: show the individual transactions.
@@ -88,6 +93,8 @@ Start by telling the user roughly how many questions there are, and every five o
 If the merchant name on a group is wrong or missing and the user tells you who it was, `set_transaction_payee` records it.
 
 **Personal spending on a company account** is common and not something to hide. Ask the user to confirm it was personal, then leave it uncategorized and list it in step 7. Do not file it as a business expense.
+
+**Do not redesign the chart of accounts to make things fit.** If transfers, owner money or personal spending have no category to go to, leave them uncategorized and say so in step 7. Do not propose a new equity or transfer account on your own: how those are treated is an accounting decision. Add a category only when the user asks for one.
 
 ### 6. Show the result
 
