@@ -44,6 +44,22 @@ Call `get_bookkeeping_status`. It tells you how many transactions have no catego
 
 Give the user the picture in two or three sentences before asking anything: how many transactions came in, how many the model handled, and how many need them. If the model is still working through a new import (many pending), tell the user and wait for it; asking about transactions the model is about to categorize wastes their time.
 
+### 3a. New books: teach the model this company first
+
+Vecty's model learns a company from the transactions that are already categorized and posted. With no history it is right about seven times in ten; with a few dozen confirmed transactions it does much better on everything else. So when the books are new, start here instead of working through the backlog group by group. Skip this part if `get_starter_transactions` is not available.
+
+1. **Ask about a starter set.** Call `get_starter_transactions` without a limit. It decides how much to ask from how much history the company already has, and says which case applies in `starter_tier`:
+   - `full`: nothing to go on yet. It returns about 25 transactions, one from each of the company's largest groups of similar transactions.
+   - `light`: the company has some history. It returns about 10, only from groups that history does not cover yet.
+   - `none`: the model already knows this company. There is nothing to ask: go to point 2.
+   - If `confirmations_post` is false, categories the user sets wait for their bookkeeper and teach the model nothing yet. Say so and go on to step 4.
+   - Put the starters to the user in the numbered form step 5 describes: "yes" to a proposal, or what the payment was for. Apply each answer with `set_transactions_category`, to that one transaction only. Do not spread a starter's answer over the other transactions in its group: the model does that next, and it tells the mixed groups apart.
+2. **Let the model work.** Call `rerun_bookkeeper_model`, tell the user it takes a few minutes, and wait instead of polling in a loop.
+3. **Have the user check a sample.** Call `get_proposals_to_verify`. It returns a random sample of the proposals the model is sure enough of to post by itself. Show them as a numbered list with the proposed category and ask for a yes or the right category for each. Apply every answer with `set_transactions_category`: the proposed category for a yes, the corrected one otherwise. Never answer for the user, and never skip the ones that look obvious: this sample is the evidence that the model can be trusted with the rest.
+4. **Post the rest only when the check passed and the user asks.** Call `get_proposals_to_verify` again and read `gate`. If it passed, tell the user how many transactions are waiting (`eligible`) and that posting them can afterwards only be changed in the Vecty app. On their yes, call `post_verified_proposals` (again while `remaining` is above zero). If the gate did not pass because some proposals were corrected, say so plainly, call `rerun_bookkeeper_model` so the corrections count, and offer another sample. If the result says `auto_post_off`, automatic posting is not switched on for this company: the proposals stay as suggestions, and the user can confirm them in groups in step 5.
+
+Then carry on with steps 4 to 7 for what is left.
+
 ### 4. Answer the bookkeeper's questions first
 
 The model's own open questions (from `get_bookkeeping_status` or `get_action_items`) are the most valuable ones: each answer is applied to that transaction and to similar ones.
@@ -73,7 +89,12 @@ Page through `list_transactions` with status `uncategorized` (use `next_offset` 
 How to present the list:
 
 - **Five questions or fewer:** put them in your message. The user answers by number, in one reply or several ("1 yes, 2 was the Berlin conference, 3 skip").
-- **More than five:** if you can create an interactive artifact, build a form: one row per question showing the transaction details, a button for the proposal when there is one, a "Personal" and a "Skip" choice, and a text box for the user's own answer on every row. Add a "Copy my answers" button that puts the answers on the clipboard as numbered lines, and tell the user to paste them back into the chat. Put only the questions in the form, never anything it does not need. If you cannot create an artifact, send the numbered list in batches of ten.
+- **More than five:** if you can create an interactive artifact, build a form: one row per question showing the transaction details, a button for the proposal when there is one, a "Personal" and a "Skip" choice, and a text box for the user's own answer on every row. Add a "Copy my answers" button that puts the answers on the clipboard as numbered lines, and tell the user to paste them back into the chat. Put only the questions in the form, never anything it does not need. If you cannot create an artifact, send the numbered list in batches of ten. Rules for the form:
+  - Nothing is selected when the form opens. An answer the user did not give must never be copied out; a row they did not touch is left out of the copied lines.
+  - A row without a proposal gets the text box, "Personal" and "Skip", and nothing else. Do not invent a choice such as "Business" to fill the gap: it says nothing about what the payment was for, and the user's words are what Vecty's model needs. Label that text box as the answer, not as optional.
+  - A row with a proposal shows the proposed category by name on its button; there the text box is for a correction and can be marked optional.
+  - The note that the answers were copied appears only after the button is pressed.
+  - Keep the styling plain and neutral: light background, dark text, one accent color for the selected choice.
 
 If the client can show the user a question with choices and a free answer, that works too, one question each.
 
