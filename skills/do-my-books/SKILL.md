@@ -53,9 +53,9 @@ Vecty's model learns a company from the transactions that are already categorize
    - `light`: the company has some history. It returns about 10, only from groups that history does not cover yet.
    - `none`: the model already knows this company. There is nothing to ask: go to point 2.
    - If `confirmations_post` is false, categories the user sets wait for their bookkeeper and teach the model nothing yet. Say so and go on to step 4.
-   - Put the starters to the user in the numbered form step 5 describes: "yes" to a proposal, or what the payment was for. Apply each answer with `set_transactions_category`, to that one transaction only. Do not spread a starter's answer over the other transactions in its group: the model does that next, and it tells the mixed groups apart.
+   - Put the starters to the user in the format step 5 describes, with its two sections. The starter set is the one case where a round may run past fifteen questions: show all of it in one form. Apply each answer with `set_transactions_category`, to that one transaction only. Do not spread a starter's answer over the other transactions in its group: the model does that next, and it tells the mixed groups apart.
 2. **Let the model work.** Call `rerun_bookkeeper_model`, tell the user it takes a few minutes, and wait instead of polling in a loop.
-3. **Have the user check a sample.** Call `get_proposals_to_verify`. It returns a random sample of the proposals the model is sure enough of to post by itself. Show them as a numbered list with the proposed category and ask for a yes or the right category for each. Apply every answer with `set_transactions_category`: the proposed category for a yes, the corrected one otherwise. Never answer for the user, and never skip the ones that look obvious: this sample is the evidence that the model can be trusted with the rest.
+3. **Have the user check a sample.** Call `get_proposals_to_verify`. It returns a random sample of the proposals the model is sure enough of to post by itself. Show them in the format of step 5, all in its first section ("Is Vecty's category right?"), opening with one line that says this is a check before Vecty posts the rest by itself. Apply every answer with `set_transactions_category`: the proposed category for a yes, the corrected one otherwise. Never answer for the user, and never skip the ones that look obvious: this sample is the evidence that the model can be trusted with the rest.
 4. **Post the rest only when the check passed and the user asks.** Call `get_proposals_to_verify` again and read `gate`. If it passed, tell the user how many transactions are waiting (`eligible`) and that posting them can afterwards only be changed in the Vecty app. On their yes, call `post_verified_proposals` (again while `remaining` is above zero). If the gate did not pass because some proposals were corrected, say so plainly, call `rerun_bookkeeper_model` so the corrections count, and offer another sample. If the result says `auto_post_off`, automatic posting is not switched on for this company: the proposals stay as suggestions, and the user can confirm them in groups in step 5.
 
 Then carry on with steps 4 to 7 for what is left.
@@ -80,23 +80,51 @@ Page through `list_transactions` with status `uncategorized` (use `next_offset` 
 | Unknown | No proposal, or the description says nothing ("ACH DEBIT 48213") | Ask the user what it was |
 | Not an expense or income | Transfers between the company's own accounts, card payments, owner money in or out, loan proceeds and repayments, investment received, tax payments, payroll runs | Do not force these into an income or expense category. List them separately (see step 7) |
 
-**Ask with a numbered list of questions, each answered on its own.** Do not ask which year or period to work on: start from everything that is uncategorized, newest first. Do not fold several things into one vague question ("was the travel business or personal?") and do not hand over a bare table. Write one numbered question per group. Each question:
+**Ask in one fixed format, so every question reads the same.** Do not ask which year or period to work on: start from everything that is uncategorized. Do not write a different sentence for each question, and do not mix kinds of question in one run of numbers. The user should see at a glance what is being asked, why, and how much each answer settles.
 
-- names a real transaction the user will recognise: the merchant, the amount and the date of the most recent one, and how many more like it there are with their total ("3. FedEx: $84.20 on Nov 20, and two more that day, $212.40 in all. What were these for?")
-- offers the model's proposal when there is one, as something to confirm or correct ("Vecty's guess: General & Admin")
-- is one or two lines. The user should be able to answer in a few words.
+Open with two lines, before any question:
 
-How to present the list:
+- what the answers are for: "Your answers teach Vecty's model how this company books things. Each one also settles the similar transactions."
+- how much is covered: "12 questions cover 143 of your 210 open transactions."
 
-- **Five questions or fewer:** put them in your message. The user answers by number, in one reply or several ("1 yes, 2 was the Berlin conference, 3 skip").
-- **More than five:** if you can create an interactive artifact, build a form: one row per question showing the transaction details, a button for the proposal when there is one, a "Personal" and a "Skip" choice, and a text box for the user's own answer on every row. Add a "Copy my answers" button that puts the answers on the clipboard as numbered lines, and tell the user to paste them back into the chat. Put only the questions in the form, never anything it does not need. If you cannot create an artifact, send the numbered list in batches of ten. Rules for the form:
-  - Nothing is selected when the form opens. An answer the user did not give must never be copied out; a row they did not touch is left out of the copied lines.
-  - A row without a proposal gets the text box, "Personal" and "Skip", and nothing else. Do not invent a choice such as "Business" to fill the gap: it says nothing about what the payment was for, and the user's words are what Vecty's model needs. Label that text box as the answer, not as optional.
-  - A row with a proposal shows the proposed category by name on its button; there the text box is for a correction and can be marked optional.
-  - The note that the answers were copied appears only after the button is pressed.
-  - Keep the styling plain and neutral: light background, dark text, one accent color for the selected choice.
+Then at most two sections, each with its one question stated once in the heading, never repeated per row:
 
-If the client can show the user a question with choices and a free answer, that works too, one question each.
+1. **"Is Vecty's category right?"** for groups where the model has a proposal. The user answers yes, or names the right one.
+2. **"What were these for?"** for groups with no proposal. The user answers in a few words.
+
+Leave a section out when it would be empty. Number the questions straight through both sections. Inside a section, put the groups that settle the most transactions first. Ask at most fifteen questions in one round; say how many groups are left for the next one.
+
+Every question has the same parts in the same order, and nothing else:
+
+- **Who:** the merchant name, or the bank's own description when there is no merchant.
+- **How much:** money out or in, the number of transactions, the total, and the dates. For example "Paid, 11 transactions, $4,620.00 in all, Jan 8 to May 12". For a single transaction, the amount and the date.
+- **Bank note:** the memo or reference from the bank, in quotes, only when there is one and it adds something.
+- **Vecty's proposal:** the category by name, only in the first section.
+
+Example of one question in each section, as plain lines:
+
+3. Qetax Corporation. Paid, 11 transactions, $4,620.00 in all, Jan 8 to May 12. Vecty's proposal: Accounting Fees.
+
+9. Century Escrow Account. Paid, 2 transactions, $14,272.54 in all, May 14 to May 19. Bank note: "Prepayment for Unit 510 Q1".
+
+Things that are never their own question:
+
+- **Personal or business.** Do not ask it. "Personal" is an answer the user can give to any question, and so is "skip".
+- **A guess of yours.** Only Vecty's proposal is shown as a proposal. If there is none, the question goes in the second section with no suggestion from you.
+- **Transfers, card payments, owner money, loans, tax and payroll payments.** They are listed in step 7, not asked about.
+
+How to present it:
+
+- **Five questions or fewer:** put them in your message in the format above. The user answers by number, in one reply or several ("1 yes, 2 was the Berlin conference, 3 skip").
+- **More than five:** if you can create an interactive artifact, build a form with the same two opening lines, the same two sections and the same parts per question. Add a "Copy my answers" button that puts the answers on the clipboard as numbered lines, and tell the user to paste them back into the chat. If you cannot create an artifact, send the list in the format above. Rules for the form:
+  - Each question is one card: the merchant as its title, the "how much" line under it, then the bank note if any.
+  - In the first section a card has three choices: "Yes" with the proposed category named beside it, "Personal" and "Skip", plus a text box labelled "Or the right category".
+  - In the second section a card has the text box first, labelled "What was it for?", then "Personal" and "Skip". No other choices: do not invent one such as "Business".
+  - Nothing is selected when the form opens. A card the user did not touch is left out of the copied lines, so an answer they did not give is never sent.
+  - Show a count that updates as they go ("7 of 12 answered"), and the note that the answers were copied only after the button is pressed.
+  - Keep it plain: light background, dark text, one accent color for the selected choice, the same layout for every card. Put only the questions in the form.
+
+If the client can show the user a question with choices and a free answer, that works too, one question each, with the same parts.
 
 When the answers come back, handle each one separately, and where an answer is unclear ask about that question alone; do not guess, and do not hold up the others. A missing number means that question stays open.
 
@@ -128,7 +156,7 @@ If nothing in the chart fits, say so. Call `create_category` only when the user 
 
 If the merchant name on a group is wrong or missing and the user tells you who it was, `set_transaction_payee` records it.
 
-**Personal spending on a company account** is common and not something to hide. Ask the user to confirm it was personal, then leave it uncategorized and list it in step 7. Do not file it as a business expense.
+**Personal spending on a company account** is common and not something to hide. When the user answers "personal", leave it uncategorized and list it in step 7. Do not file it as a business expense.
 
 **Do not redesign the chart of accounts to make things fit.** If transfers, owner money or personal spending have no category to go to, leave them uncategorized and say so in step 7. Do not propose a new equity or transfer account on your own: how those are treated is an accounting decision. Add a category only when the user asks for one.
 
